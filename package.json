@@ -1,0 +1,33 @@
+{
+  "name": "chaos",
+  "version": "1.0.0",
+  "description": "A voice recorder dedicated to Suniel Chaurasia",
+  "main": "main.js",
+  "author": "Milind Ranade",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build-linux": "electron-builder --linux",
+    "build-win": "electron-builder --win",
+    "build-all": "electron-builder --linux --win"
+  },
+  "build": {
+    "appId": "com.milindranade.chaos",
+    "productName": "Chaos",
+    "copyright": "Milind Ranade",
+    "icon": "icon.png",
+    "linux": {
+      "target": "AppImage",
+      "category": "Audio",
+      "icon": "icon.png"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.ico"
+    }
+  },
+  "devDependencies": {
+    "electron": "^42.4.0",
+    "electron-builder": "^26.15.2"
+  }
+}

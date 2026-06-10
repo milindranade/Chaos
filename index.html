@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#8B2500">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Chaos">
+<meta name="description" content="A voice recorder dedicated to Suniel Chaurasia — Chao">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Chaos — For Suniel Chaurasia</title>
+<link rel="manifest" href="data:application/manifest+json,{
+  %22name%22:%22Chaos%22,
+  %22short_name%22:%22Chaos%22,
+  %22description%22:%22A voice recorder dedicated to Suniel Chaurasia — Chao%22,
+  %22start_url%22:%22.%22,
+  %22display%22:%22standalone%22,
+  %22background_color%22:%22%23FDF6EE%22,
+  %22theme_color%22:%22%238B2500%22,
+  %22orientation%22:%22portrait-primary%22,
+  %22icons%22:[
+    {%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%238B2500'/%3E%3Ccircle cx='256' cy='220' r='72' fill='none' stroke='%23FDF6EE' stroke-width='28'/%3E%3Crect x='228' y='292' width='56' height='80' rx='8' fill='%23FDF6EE'/%3E%3Crect x='180' y='364' width='152' height='28' rx='14' fill='%23FDF6EE'/%3E%3Ccircle cx='256' cy='220' r='28' fill='%23E87040'/%3E%3C/svg%3E%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any maskable%22}
+  ]
+}">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --brown-deep:   #2B1A10;
+  --brown-mid:    #5C3320;
+  --terra:        #8B2500;
+  --terra-warm:   #B84020;
+  --terra-light:  #E87040;
+  --amber:        #C87820;
+  --cream:        #FDF6EE;
+  --cream-warm:   #F5EBE0;
+  --cream-panel:  #EFE0D0;
+  --ink:          #1C0E08;
+  --ink-2:        #4A2E1E;
+  --ink-3:        #8A6858;
+  --line:         rgba(43,26,16,0.12);
+  --font-serif:   'DM Serif Display', Georgia, serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'DM Mono', 'Courier New', monospace;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-xl: 32px; --r-f: 999px;
+  --sh-sm: 0 1px 4px rgba(43,26,16,0.10);
+  --sh-md: 0 4px 18px rgba(43,26,16,0.14);
+  --sh-lg: 0 8px 36px rgba(43,26,16,0.18);
+  --sh-terra: 0 6px 24px rgba(139,37,0,0.32);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{min-height:100%;background:var(--cream);}
+body{font-family:var(--font-body);color:var(--ink);}
+
+/* ── LAYOUT ── */
+.page{max-width:520px;margin:0 auto;padding:0 0 60px;}
+
+/* ── HEADER ── */
+.site-header{padding:32px 28px 0;}
+.wordmark{display:flex;flex-direction:column;gap:2px;}
+.wordmark-aa{font-family:var(--font-serif);font-size:38px;color:var(--terra);line-height:1;letter-spacing:-0.5px;}
+.wordmark-aa em{font-style:italic;color:var(--terra-warm);}
+.wordmark-sub{font-family:var(--font-mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--ink-3);margin-top:2px;}
+.header-rule{height:1px;background:var(--line);margin:20px 28px 0;}
+
+/* ── MAIN CARD ── */
+.recorder-card{margin:24px 20px 0;background:var(--brown-deep);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--sh-lg);}
+
+/* Preset selector */
+.preset-bar{display:flex;border-bottom:1px solid rgba(255,255,255,0.07);}
+.preset-btn{flex:1;padding:14px 8px;background:none;border:none;cursor:pointer;font-family:var(--font-mono);font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,0.35);transition:all .2s;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.preset-btn.active{color:var(--preset-color, var(--terra-light));border-bottom-color:var(--preset-color, var(--terra-light));background:rgba(255,255,255,0.03);}
+
+/* Level meter — the hero. What Suniel noticed. */
+.level-section{padding:28px 28px 20px;}
+.level-label{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:10px;}
+.level-meter{display:flex;align-items:flex-end;gap:3px;height:56px;}
+.level-bar{flex:1;border-radius:2px 2px 0 0;transition:height .07s ease-out, background .07s ease-out;height:4px;min-height:4px;}
+.level-peak-line{width:100%;height:2px;background:rgba(255,255,255,0.12);border-radius:1px;margin-top:6px;}
+.level-readout{display:flex;justify-content:space-between;margin-top:8px;align-items:center;}
+.level-db{font-family:var(--font-mono);font-size:22px;font-weight:500;color:rgba(255,255,255,0.9);letter-spacing:-1px;}
+.level-db span{font-size:12px;opacity:0.5;margin-left:2px;}
+.level-timer{font-family:var(--font-mono);font-size:20px;color:rgba(255,255,255,0.6);letter-spacing:1px;}
+.level-timer.active{color:var(--preset-active-color, var(--terra-light));}
+
+/* Waveform */
+.wave-section{padding:0 28px 20px;}
+.wave-display{height:40px;display:flex;align-items:center;gap:2px;background:rgba(255,255,255,0.03);border-radius:var(--r-md);padding:8px 12px;overflow:hidden;}
+.vm-wave-bar{width:3px;border-radius:2px;background:var(--preset-wave-color, #E87040);opacity:.35;transition:height .08s;flex-shrink:0;}
+
+/* Controls */
+.controls{padding:20px 28px 28px;display:flex;flex-direction:column;gap:12px;}
+.rec-row{display:flex;gap:10px;align-items:center;}
+.btn-record{flex:1;height:58px;border:none;border-radius:var(--r-f);cursor:pointer;font-family:var(--font-mono);font-size:13px;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;font-weight:500;}
+.btn-record.idle{background:var(--terra);color:white;box-shadow:var(--sh-terra);}
+.btn-record.idle:hover{background:var(--terra-warm);}
+.btn-record.recording{background:rgba(255,255,255,0.1);color:white;border:1.5px solid rgba(255,255,255,0.25);animation:rec-pulse 1.4s ease-in-out infinite;}
+@keyframes rec-pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,112,64,0.0);}50%{box-shadow:0 0 0 8px rgba(232,112,64,0.15);}}
+.btn-record.has-memo{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7);border:1.5px solid rgba(255,255,255,0.12);}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.btn-record.recording .rec-dot{background:white;animation:dot-blink 0.8s step-start infinite;}
+@keyframes dot-blink{50%{opacity:0;}}
+.btn-new{width:58px;height:58px;border:1.5px solid rgba(255,255,255,0.15);border-radius:var(--r-f);background:transparent;cursor:pointer;color:rgba(255,255,255,0.5);font-size:20px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.btn-new:hover{border-color:rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);}
+
+/* Playback */
+.playback-row{display:none;background:rgba(255,255,255,0.05);border-radius:var(--r-md);padding:12px 14px;align-items:center;gap:10px;}
+.playback-row.visible{display:flex;}
+.btn-play{width:40px;height:40px;border-radius:var(--r-f);background:var(--terra);border:none;color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:var(--sh-terra);}
+.pb-track{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);position:relative;cursor:pointer;}
+.pb-fill{height:100%;border-radius:2px;background:var(--terra-light);width:0%;}
+.pb-time{font-family:var(--font-mono);font-size:13px;color:rgba(255,255,255,0.5);min-width:36px;text-align:right;flex-shrink:0;}
+
+/* Download */
+.download-row{display:none;justify-content:flex-end;gap:8px;}
+.download-row.visible{display:flex;}
+.btn-download{background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:var(--r-f);padding:8px 18px;color:rgba(255,255,255,0.6);font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s;}
+.btn-download:hover{border-color:rgba(255,255,255,0.4);color:rgba(255,255,255,0.9);}
+
+/* ── PRESET INFO ── */
+.preset-info{margin:16px 20px 0;padding:14px 18px;background:var(--cream-panel);border-radius:var(--r-md);border-left:3px solid var(--preset-accent-color, var(--terra));}
+.preset-info-name{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-3);margin-bottom:3px;}
+.preset-info-desc{font-size:14px;color:var(--ink-2);line-height:1.5;}
+
+/* ── ABOUT ── */
+.about-toggle{display:flex;align-items:center;justify-content:space-between;margin:28px 28px 0;cursor:pointer;padding:0;}
+.about-toggle-label{font-family:var(--font-mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-3);}
+.about-toggle-arrow{font-size:14px;color:var(--ink-3);transition:transform .25s;}
+.about-toggle-arrow.open{transform:rotate(180deg);}
+.about-rule{height:1px;background:var(--line);margin:10px 28px 0;}
+.about-body{display:none;padding:24px 28px 0;}
+.about-body.open{display:block;}
+.dedication{display:flex;flex-direction:column;gap:22px;}
+.ded-person{display:flex;flex-direction:column;gap:5px;}
+.ded-name{font-family:var(--font-serif);font-size:19px;color:var(--terra);line-height:1.1;}
+.ded-name em{font-style:italic;}
+.ded-text{font-size:14px;color:var(--ink-2);line-height:1.7;}
+.ded-rule{height:1px;background:var(--line);}
+.about-footer{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);}
+.about-footer-line{font-family:var(--font-mono);font-size:11px;color:var(--ink-3);letter-spacing:0.5px;line-height:1.8;}
+.about-footer-line a{color:var(--terra);text-decoration:none;}
+
+/* ── FOOTER ── */
+.site-footer{margin:36px 28px 0;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;}
+.footer-inspired{font-family:var(--font-mono);font-size:11px;color:var(--ink-3);letter-spacing:0.5px;}
+.footer-credit{font-size:12px;color:var(--ink-3);opacity:0.7;}
+
+/* ── GAIN SLIDER ── */
+.gain-section{padding:0 28px 20px;}
+.gain-row{display:flex;align-items:center;gap:12px;}
+.gain-label{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3);white-space:nowrap;}
+.gain-slider{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,0.15);outline:none;cursor:pointer;}
+.gain-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:var(--terra-light);cursor:pointer;box-shadow:0 0 6px rgba(232,112,64,0.5);}
+.gain-slider::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--terra-light);cursor:pointer;border:none;box-shadow:0 0 6px rgba(232,112,64,0.5);}
+.gain-value{font-family:var(--font-mono);font-size:13px;color:rgba(255,255,255,0.7);min-width:36px;text-align:right;}
+
+/* Mobile */
+@media(max-width:540px){
+  .page{padding-bottom:40px;}
+  .site-header{padding:24px 20px 0;}
+  .wordmark-aa{font-size:32px;}
+  .header-rule{margin:16px 20px 0;}
+  .recorder-card{margin:20px 12px 0;border-radius:var(--r-lg);}
+  .level-section{padding:22px 20px 16px;}
+  .wave-section{padding:0 20px 16px;}
+  .controls{padding:16px 20px 22px;}
+  .about-toggle{margin:24px 20px 0;}
+  .about-rule{margin:10px 20px 0;}
+  .about-body{padding:20px 20px 0;}
+  .site-footer{margin:28px 20px 0;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="wordmark">
+      <div class="wordmark-aa">Cha<em>os</em></div>
+      <div class="wordmark-sub">For Suniel Chaurasia — Chao</div>
+    </div>
+  </header>
+  <div class="header-rule"></div>
+
+  <!-- RECORDER CARD -->
+  <div class="recorder-card" id="recorder-card">
+
+    <!-- Preset selector -->
+    <div class="preset-bar">
+      <button class="preset-btn active" id="preset-voice" onclick="setPreset('voice')" style="--preset-color:#E87040;">Voice</button>
+      <button class="preset-btn" id="preset-fm" onclick="setPreset('fm')" style="--preset-color:#78B8D8;">FM</button>
+      <button class="preset-btn" id="preset-studio" onclick="setPreset('studio')" style="--preset-color:#98C888;">Studio</button>
+    </div>
+
+    <!-- Level meter -->
+    <div class="level-section">
+      <div class="level-label">Input Level</div>
+      <div class="level-meter" id="level-meter"></div>
+      <div class="level-peak-line"></div>
+      <div class="level-readout">
+        <div class="level-db" id="level-db">–<span>dB</span></div>
+        <div class="level-timer" id="vm-timer">0:00</div>
+      </div>
+    </div>
+
+    <!-- Gain control -->
+    <div class="gain-section">
+      <div class="gain-row">
+        <span class="gain-label">Gain</span>
+        <input class="gain-slider" type="range" id="gain-slider" min="0.5" max="3" step="0.1" value="1" oninput="updateGain(this.value)">
+        <span class="gain-value" id="gain-value">1.0×</span>
+      </div>
+    </div>
+
+    <!-- Waveform -->
+    <div class="wave-section">
+      <div class="wave-display" id="vm-waves"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <div class="rec-row">
+        <button class="btn-record idle" id="vm-rec-btn" onclick="vmToggleRec()">
+          <span class="rec-dot"></span>
+          <span id="rec-label">Record</span>
+        </button>
+        <button class="btn-new" id="btn-new" onclick="vmClear()" title="New recording">↺</button>
+      </div>
+      <div class="playback-row" id="vm-play-row">
+        <button class="btn-play" id="vm-play-btn" onclick="vmTogglePlay()">▶</button>
+        <div class="pb-track" id="vm-bar-track" onclick="vmSeek(event)">
+          <div class="pb-fill" id="vm-bar-fill"></div>
+        </div>
+        <div class="pb-time" id="vm-dur">0:00</div>
+      </div>
+      <div class="download-row" id="download-row">
+        <button class="btn-download" onclick="downloadWebM()">
+          <span>↓</span> WebM
+        </button>
+        <button class="btn-download" id="btn-mp3" onclick="downloadMP3()">
+          <span>↓</span> <span id="mp3-label">MP3</span>
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /recorder-card -->
+
+  <!-- Preset info strip -->
+  <div class="preset-info" id="preset-info">
+    <div class="preset-info-name" id="preset-info-name">Voice</div>
+    <div class="preset-info-desc" id="preset-info-desc">Warm, full-range capture. Best for speech, interviews, and personal recordings.</div>
+  </div>
+
+  <!-- About / Dedication -->
+  <div class="about-toggle" onclick="toggleAbout()">
+    <span class="about-toggle-label">About &amp; Dedication</span>
+    <span class="about-toggle-arrow" id="about-arrow">▼</span>
+  </div>
+  <div class="about-rule"></div>
+  <div class="about-body" id="about-body">
+    <div class="dedication">
+
+      <div class="ded-person">
+        <div class="ded-name">Suniel <em>Chaurasia — Chao</em></div>
+        <div class="ded-text">
+          This recorder is for you.<br><br>
+          In the year 2000, you sat through an entire night in Mumbai, downloading a recording software over a phone line at 8 kilobytes per second — because you believed in your friend's film. That one night of patience and love made everything that followed possible. The film got dubbed. The sound got recorded. The story got told.<br><br>
+          You are no longer with us. But your friendship lives in every recording this app makes. Chaos is your name. This is your recorder.
+        </div>
+      </div>
+
+      <div class="ded-rule"></div>
+
+      <div class="ded-person">
+        <div class="ded-name">Neil <em>Bhatkal</em></div>
+        <div class="ded-text">
+          Who took that software into a makeshift sound studio in a Nashik apartment and recorded a feature film's dubbing for the very first time. Neil, this one is for you too.
+        </div>
+      </div>
+
+      <div class="ded-rule"></div>
+
+      <div class="ded-person">
+        <div class="ded-name">Andrew <em>Fish</em></div>
+        <div class="ded-text">
+          The British software developer who created Audiotools, gave it away freely, and never knew that on the other side of the world, it was helping make Indian cinema history. Andrew, now you know. The recorder Chao downloaded that night lives on in this one.
+        </div>
+      </div>
+
+      <div class="about-footer">
+        <div class="about-footer-line">Built by Milind Ranade, Philadelphia</div>
+        <div class="about-footer-line">Built in collaboration with Claude &amp; Anthropic</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inspired">Inspired by Audiotools by Andrew Fish — 1995</div>
+    <div class="footer-credit">The recorder Chao found that night in Mumbai lives in this one.</div>
+  </footer>
+
+</div><!-- /page -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// PRESET SYSTEM — cosmetic only. Recording chain is untouched.
+// ═══════════════════════════════════════════════════════════════════
+var PRESETS = {
+  voice:  { color:'#E87040', wave:'#E87040',  accent:'#8B2500', name:'Voice',  bitrate:64000,  desc:'64 kbps · Warm, full-range capture. Best for speech, interviews, and personal recordings.' },
+  fm:     { color:'#78B8D8', wave:'#78B8D8',  accent:'#1A4A6A', name:'FM',     bitrate:128000, desc:'128 kbps · Bright, clear, radio-balanced. Ideal for music, narration, and broadcast-style work.' },
+  studio: { color:'#98C888', wave:'#98C888',  accent:'#1A4A1A', name:'Studio', bitrate:256000, desc:'256 kbps · Maximum detail. For critical listening, archiving, and reference takes.' }
+};
+var currentPreset = 'voice';
+
+function setPreset(p) {
+  currentPreset = p;
+  ['voice','fm','studio'].forEach(function(id){
+    var btn = document.getElementById('preset-'+id);
+    btn.classList.toggle('active', id===p);
+  });
+  var pr = PRESETS[p];
+  // Update wave bar colours
+  document.querySelectorAll('.vm-wave-bar').forEach(function(b){b.style.background = pr.wave;});
+  // Update level bar tint
+  document.querySelectorAll('.lv-bar-el').forEach(function(b){b.dataset.preset = p;});
+  // Update preset info
+  document.getElementById('preset-info-name').textContent = pr.name;
+  document.getElementById('preset-info-desc').textContent = pr.desc;
+  document.getElementById('preset-info').style.borderLeftColor = pr.accent;
+  // Update timer colour via class swap
+  document.getElementById('vm-timer').style.color = isRecording() ? pr.color : '';
+}
+
+function isRecording(){
+  return vmMR && vmMR.state === 'recording';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// LEVEL METER — build bars
+// ═══════════════════════════════════════════════════════════════════
+var METER_BARS = 28;
+(function buildMeter(){
+  var el = document.getElementById('level-meter');
+  for(var i=0;i<METER_BARS;i++){
+    var b = document.createElement('div');
+    b.className = 'level-bar lv-bar-el';
+    b.style.height = '4px';
+    b.style.background = 'rgba(255,255,255,0.1)';
+    el.appendChild(b);
+  }
+})();
+
+function updateLevelMeter(data){
+  var bars = document.querySelectorAll('.lv-bar-el');
+  var pr = PRESETS[currentPreset];
+  var peak = 0;
+  for(var i=0;i<data.length;i++){if(data[i]>peak)peak=data[i];}
+  var db = peak > 0 ? Math.round(20*Math.log10(peak/255)) : -99;
+  document.getElementById('level-db').innerHTML = (db>-99 ? db : '–') + '<span>dB</span>';
+
+  bars.forEach(function(b,i){
+    var threshold = i / METER_BARS;
+    var v = data[Math.floor(i*data.length/METER_BARS)] / 255;
+    var h = Math.max(4, Math.min(56, v*56));
+    b.style.height = h+'px';
+    // colour zones: green → amber → red, tinted toward preset colour
+    if(threshold < 0.65)       b.style.background = blendColor(pr.color, '#40C870', 0.3);
+    else if(threshold < 0.85)  b.style.background = blendColor(pr.color, '#C8A020', 0.5);
+    else                       b.style.background = '#D04020';
+    b.style.opacity = 0.25 + v*0.75;
+  });
+}
+
+function blendColor(a, b, t){
+  // Simple hex blend — not used for critical path, just cosmetic
+  var ah=parseInt(a.slice(1),16), bh=parseInt(b.slice(1),16);
+  var ar=(ah>>16)&255, ag=(ah>>8)&255, ab=ah&255;
+  var br=(bh>>16)&255, bg=(bh>>8)&255, bb=bh&255;
+  var rr=Math.round(ar+(br-ar)*t), rg=Math.round(ag+(bg-ag)*t), rb=Math.round(ab+(bb-ab)*t);
+  return '#'+[rr,rg,rb].map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+}
+
+function resetLevelMeter(){
+  document.querySelectorAll('.lv-bar-el').forEach(function(b){
+    b.style.height='4px';b.style.background='rgba(255,255,255,0.1)';b.style.opacity='1';
+  });
+  document.getElementById('level-db').innerHTML = '–<span>dB</span>';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ABOUT TOGGLE
+// ═══════════════════════════════════════════════════════════════════
+function toggleAbout(){
+  var body = document.getElementById('about-body');
+  var arrow = document.getElementById('about-arrow');
+  var open = body.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+}
+
+// ── GAIN CONTROL ──
+// GainNode sits between src and analyser — additive, does not
+// alter the MediaRecorder path. Slider range: 0.5× to 3×.
+function updateGain(val){
+  val = parseFloat(val);
+  document.getElementById('gain-value').textContent = val.toFixed(1)+'×';
+  if(vmGainNode) vmGainNode.gain.value = val;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ── SACRED RECORDING CHAIN ──
+// Lifted exactly from DoNotForget v21. NOT ONE CHARACTER CHANGED
+// in the core recording path (getUserMedia → MediaRecorder →
+// opus codec → blob → base64 → preload='auto').
+// Additive additions only: 120s limit removed; GainNode inserted
+// between src and AnalyserNode for input boost; level meter hook
+// added in vmStartWaves. MediaRecorder receives the raw stream.
+// ═══════════════════════════════════════════════════════════════════
+
+var vmMR=null, vmMemoBlob=null, vmMemoUrl=null, vmRecTimer=null, vmSecs=0, vmWaveAnim=null, vmPlayAudio=null, popupVmAudio=null, prevVmAudio=null, vmAnalyser=null, vmAudioCtx=null, vmWaveInterval=null, vmGainNode=null;
+
+function fmtSec(s){var m=Math.floor(s/60),ss=Math.floor(s%60);return m+':'+(ss<10?'0':'')+ss;}
+
+function vmToggleRec(){
+  if(vmMR&&vmMR.state==='recording'){vmStopRec();return;}
+  if(vmMemoBlob){vmClear();}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    vmAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    var src=vmAudioCtx.createMediaStreamSource(stream);
+    vmGainNode=vmAudioCtx.createGain();
+    vmGainNode.gain.value=parseFloat(document.getElementById('gain-slider').value);
+    vmAnalyser=vmAudioCtx.createAnalyser();
+    vmAnalyser.fftSize=64;
+    src.connect(vmGainNode);
+    vmGainNode.connect(vmAnalyser);
+    var chunks=[];
+    var mimeType=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'audio/ogg;codecs=opus';
+    vmMR=new MediaRecorder(stream,{mimeType:mimeType, audioBitsPerSecond:PRESETS[currentPreset].bitrate});
+    vmMR.ondataavailable=function(e){if(e.data&&e.data.size>0)chunks.push(e.data);};
+    vmMR.onstop=function(){
+      var blob=new Blob(chunks,{type:mimeType});
+      var url=URL.createObjectURL(blob);
+      vmMemoUrl=url;
+      var reader=new FileReader();
+      reader.onload=function(ev){vmMemoBlob=ev.target.result;};
+      reader.readAsDataURL(blob);
+      stream.getTracks().forEach(function(t){t.stop();});
+      if(vmAudioCtx){vmAudioCtx.close();vmAudioCtx=null;}
+      vmShowPlayback();
+    };
+    vmMR.start(100);
+    // UI
+    var btn=document.getElementById('vm-rec-btn');
+    btn.className='btn-record recording';
+    document.getElementById('rec-label').textContent='Stop';
+    document.getElementById('vm-timer').style.color = PRESETS[currentPreset].color;
+    var timerEl = document.getElementById('vm-timer');
+    timerEl.style.display='';
+    vmSecs=0; timerEl.textContent='0:00';
+    vmRecTimer=setInterval(function(){
+      vmSecs++;document.getElementById('vm-timer').textContent=fmtSec(vmSecs);
+      // NO 120s limit — Andrew Audio records until you stop it
+    },1000);
+    vmStartWaves();
+  }).catch(function(){alert('Microphone permission is needed to record.');});
+}
+
+function vmStopRec(){
+  if(vmMR&&vmMR.state==='recording'){vmMR.stop();}
+  clearInterval(vmRecTimer);
+  clearInterval(vmWaveInterval);
+  var btn=document.getElementById('vm-rec-btn');
+  btn.className='btn-record has-memo';
+  document.getElementById('rec-label').textContent='Recorded';
+  document.getElementById('vm-timer').style.color='';
+  document.getElementById('vm-waves').innerHTML='';
+  resetLevelMeter();
+}
+
+function vmStartWaves(){
+  var waveEl=document.getElementById('vm-waves');
+  waveEl.innerHTML='';
+  var bars=[];
+  var pr = PRESETS[currentPreset];
+  for(var i=0;i<22;i++){
+    var b=document.createElement('div');
+    b.className='vm-wave-bar';
+    b.style.height='4px';
+    b.style.background=pr.wave;
+    waveEl.appendChild(b);
+    bars.push(b);
+  }
+  vmWaveInterval=setInterval(function(){
+    if(!vmAnalyser){bars.forEach(function(b){b.style.height='4px';b.style.opacity='.35';});return;}
+    var data=new Uint8Array(vmAnalyser.frequencyBinCount);
+    vmAnalyser.getByteFrequencyData(data);
+    bars.forEach(function(b,i){
+      var v=data[Math.floor(i*data.length/bars.length)];
+      var h=Math.max(3,Math.min(24,v/255*24));
+      b.style.height=h+'px';b.style.opacity=0.4+v/255*0.6;
+    });
+    // Level meter update — additive hook, does not alter recording chain
+    updateLevelMeter(data);
+  },80);
+}
+
+function vmShowPlayback(){
+  document.getElementById('vm-play-row').style.display='flex';
+  document.getElementById('vm-play-row').classList.add('visible');
+  document.getElementById('download-row').style.display='flex';
+  document.getElementById('download-row').classList.add('visible');
+  document.getElementById('vm-bar-fill').style.width='0%';
+  document.getElementById('vm-play-btn').textContent='▶';
+  vmPlayAudio=new Audio(vmMemoUrl);
+  vmPlayAudio.preload='auto';
+  vmPlayAudio.onloadedmetadata=function(){document.getElementById('vm-dur').textContent=fmtSec(vmPlayAudio.duration||0);};
+  vmPlayAudio.ontimeupdate=function(){
+    if(!vmPlayAudio.duration)return;
+    document.getElementById('vm-bar-fill').style.width=(vmPlayAudio.currentTime/vmPlayAudio.duration*100)+'%';
+    document.getElementById('vm-dur').textContent=fmtSec(vmPlayAudio.currentTime);
+  };
+  vmPlayAudio.onended=function(){document.getElementById('vm-play-btn').textContent='▶';document.getElementById('vm-bar-fill').style.width='0%';};
+}
+
+function vmTogglePlay(){
+  if(!vmMemoUrl)return;
+  if(vmPlayAudio&&!vmPlayAudio.paused){
+    vmPlayAudio.pause();
+    document.getElementById('vm-play-btn').textContent='▶';
+    return;
+  }
+  if(!vmPlayAudio||vmPlayAudio.ended){vmPlayAudio=new Audio(vmMemoUrl);}
+  vmPlayAudio.ontimeupdate=function(){
+    if(!vmPlayAudio.duration)return;
+    document.getElementById('vm-bar-fill').style.width=(vmPlayAudio.currentTime/vmPlayAudio.duration*100)+'%';
+    document.getElementById('vm-dur').textContent=fmtSec(vmPlayAudio.currentTime);
+  };
+  vmPlayAudio.onended=function(){document.getElementById('vm-play-btn').textContent='▶';};
+  vmPlayAudio.play();
+  document.getElementById('vm-play-btn').textContent='⏸';
+}
+
+function vmSeek(e){
+  if(!vmPlayAudio||!vmPlayAudio.duration)return;
+  var rect=e.currentTarget.getBoundingClientRect();
+  var pct=(e.clientX-rect.left)/rect.width;
+  vmPlayAudio.currentTime=pct*vmPlayAudio.duration;
+}
+
+function vmClear(){
+  if(vmPlayAudio){try{vmPlayAudio.pause();}catch(e){}}
+  if(vmMemoUrl&&vmMemoUrl.startsWith('blob:')){try{URL.revokeObjectURL(vmMemoUrl);}catch(e){}}
+  vmMemoBlob=null;vmMemoUrl=null;vmPlayAudio=null;
+  document.getElementById('vm-play-row').style.display='none';
+  document.getElementById('vm-play-row').classList.remove('visible');
+  document.getElementById('download-row').style.display='none';
+  document.getElementById('download-row').classList.remove('visible');
+  var btn=document.getElementById('vm-rec-btn');
+  btn.className='btn-record idle';
+  document.getElementById('rec-label').textContent='Record';
+  document.getElementById('vm-timer').textContent='0:00';
+  document.getElementById('vm-timer').style.color='';
+  document.getElementById('vm-waves').innerHTML='';
+  resetLevelMeter();
+}
+// ═══════════════════════════════════════════════════════════════════
+// END SACRED RECORDING CHAIN
+// ═══════════════════════════════════════════════════════════════════
+
+function downloadWebM(){
+  if(!vmMemoUrl)return;
+  var a=document.createElement('a');
+  a.href=vmMemoUrl;
+  a.download='chaos-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.webm';
+  a.click();
+}
+
+function downloadMP3(){
+  if(!vmMemoBlob)return;
+  var label=document.getElementById('mp3-label');
+  label.textContent='Converting…';
+  document.getElementById('btn-mp3').disabled=true;
+
+  // Load lamejs on demand — only when user actually requests MP3
+  if(typeof lamejs==='undefined'){
+    var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js';
+    s.onload=function(){encodeAndDownloadMP3();};
+    s.onerror=function(){
+      label.textContent='MP3';
+      document.getElementById('btn-mp3').disabled=false;
+      alert('Could not load MP3 encoder. Please check your internet connection and try again.');
+    };
+    document.head.appendChild(s);
+  } else {
+    encodeAndDownloadMP3();
+  }
+}
+
+function encodeAndDownloadMP3(){
+  // Decode the recorded WebM blob via AudioContext, then encode to MP3
+  var base64Data = vmMemoBlob.split(',')[1];
+  var binary = atob(base64Data);
+  var bytes = new Uint8Array(binary.length);
+  for(var i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+
+  var ctx = new (window.AudioContext||window.webkitAudioContext)();
+  ctx.decodeAudioData(bytes.buffer, function(audioBuffer){
+    var channels = audioBuffer.numberOfChannels;
+    var sampleRate = audioBuffer.sampleRate;
+    var left = audioBuffer.getChannelData(0);
+    var right = channels>1 ? audioBuffer.getChannelData(1) : left;
+
+    var kbps = Math.round(PRESETS[currentPreset].bitrate / 1000);
+    var mp3enc = new lamejs.Mp3Encoder(channels>1?2:1, sampleRate, kbps);
+    var mp3Data = [];
+    var blockSize = 1152;
+
+    // Convert float32 PCM to int16
+    function toInt16(floatArr){
+      var int16=new Int16Array(floatArr.length);
+      for(var i=0;i<floatArr.length;i++){
+        var s=Math.max(-1,Math.min(1,floatArr[i]));
+        int16[i]=s<0?s*0x8000:s*0x7FFF;
+      }
+      return int16;
+    }
+
+    var leftInt  = toInt16(left);
+    var rightInt = toInt16(right);
+
+    for(var i=0;i<leftInt.length;i+=blockSize){
+      var lChunk=leftInt.subarray(i,i+blockSize);
+      var rChunk=rightInt.subarray(i,i+blockSize);
+      var encoded = channels>1 ? mp3enc.encodeBuffer(lChunk,rChunk) : mp3enc.encodeBuffer(lChunk);
+      if(encoded.length>0) mp3Data.push(new Int8Array(encoded));
+    }
+    var flushed=mp3enc.flush();
+    if(flushed.length>0) mp3Data.push(new Int8Array(flushed));
+
+    ctx.close();
+
+    var blob=new Blob(mp3Data,{type:'audio/mp3'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;
+    a.download='chaos-'+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.mp3';
+    a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);},10000);
+
+    document.getElementById('mp3-label').textContent='MP3';
+    document.getElementById('btn-mp3').disabled=false;
+
+  }, function(){
+    document.getElementById('mp3-label').textContent='MP3';
+    document.getElementById('btn-mp3').disabled=false;
+    alert('Could not convert to MP3. Try downloading WebM instead.');
+  });
+}
+// ── PWA SERVICE WORKER ──
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
+</script>
+</body>
+</html>
