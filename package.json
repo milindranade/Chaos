@@ -9,7 +9,8 @@
     "start": "electron .",
     "build-linux": "electron-builder --linux",
     "build-win": "electron-builder --win",
-    "build-all": "electron-builder --linux --win"
+    "build-mac": "electron-builder --mac",
+    "build-all": "electron-builder --linux --win --mac"
   },
   "build": {
     "appId": "com.milindranade.chaos",
@@ -24,6 +25,11 @@
     "win": {
       "target": "nsis",
       "icon": "icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "icon.png",
+      "category": "public.app-category.music"
     }
   },
   "devDependencies": {
